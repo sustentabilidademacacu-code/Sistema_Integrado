@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "mobile_app",
+    "name": "SMIIC Cachoeiras de Macacu",
     "slug": "simiic_inteligencia_climatica_macacu",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,9 +8,22 @@
     "scheme": "mobileapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "bundleIdentifier": "br.gov.rj.cachoeirasdemacacu.smiic",
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "O SMIIC utiliza sua localização GPS exclusivamente para georreferenciar os avisos de ocorrências climáticas no mapa da Sala de Situação Municipal e exibir pontos de apoio próximos.",
+        "NSCameraUsageDescription": "O SMIIC utiliza a câmera para que você possa anexar fotos reais do local ao registrar um aviso de situação climática ou ambiental.",
+        "NSPhotoLibraryUsageDescription": "O SMIIC acessa sua galeria apenas para permitir o envio de fotos de situações climáticas ou ambientais relatadas à Prefeitura."
+      }
     },
     "android": {
+      "package": "br.gov.rj.cachoeirasdemacacu.smiic",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "READ_MEDIA_IMAGES"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -20,7 +33,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -31,6 +44,19 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O SMIIC utiliza sua localização GPS exclusivamente para georreferenciar os avisos de ocorrências climáticas no mapa da Sala de Situação Municipal."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O SMIIC acessa sua galeria apenas para permitir o envio de fotos de situações climáticas relatadas à Prefeitura.",
+          "cameraPermission": "O SMIIC utiliza a câmera para anexar fotos do local ao registrar um aviso de situação climática."
         }
       ]
     ],

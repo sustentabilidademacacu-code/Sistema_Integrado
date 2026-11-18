@@ -1,87 +1,108 @@
 # DOSSIÊ TÉCNICO: ARQUITETURA E FLUXOS (SISTEMA MUNICIPAL INTEGRADO DE INTELIGÊNCIA CLIMÁTICA - SMIIC)
-**Município de Cachoeiras de Macacu - Preparações, Desastres e Gestão Preventiva**
+**Município de Cachoeiras de Macacu — Prevenção, Monitoramento Climático e Gestão Intersetorial**
 
-Este documento detalha a arquitetura tecnológica atualizada do Sistema Municipal Integrado de Inteligência Climática (SMIIC). O projeto passou por uma modernização arquitetural focada em **redução de custos (Zero-Cost)**, descentralizando serviços e eliminando a dependência de bancos de dados relacionais pagos ou com limitações rigorosas (ex: Supabase Free Tier) para o armazenamento de ocorrências e logs.
+Este documento detalha a arquitetura real e consolidada do **Sistema Municipal Integrado de Inteligência Climática (SMIIC)**, composto pelo **Portal Web / Sala de Situação (`frontend_web`)**, **Rotas de API Backend (`/api/*`)** e **Aplicativo Mobile Oficial (`mobile_app`)**.
 
 ---
 
 ## 1. CONTEXTO E OBJETIVO PRINCIPAL
-O SMIIC foi desenvolvido para resolver a fragmentação de informações (ex: grupos de WhatsApp caóticos) durante crises climáticas. Ele centraliza dados de telemetria, ocorrências e forças de trabalho municipais em um único painel e mapa interativo (War Room), atendendo a dois grandes pólos:
-- **Prevenção:** Monitoramento antecipado de chuvas, cheias de rios e risco de incêndio florestal.
-- **Resposta:** Triagem, geolocalização e despacho de chamados (ocorrências) reportadas via aplicativo para as secretarias competentes.
-
-## 2. STACK TECNOLÓGICO OTIMIZADO (ZERO-COST ARCHITECTURE)
-A nova arquitetura baseia-se em um modelo **Serverless/Frontend-First**, priorizando altíssima escalabilidade e uso de cotas gratuitas do ecossistema Google Workspace e Vercel:
-
-- **Frontend (Painéis e Mapas):** Construído em React 18 / Next.js e hospedado na **Vercel**. Usa Tailwind CSS para UI responsiva. O mapa interativo é renderizado via Leaflet (`react-leaflet`) lendo arquivos GeoJSON estáticos (para bairros, UCs, etc).
-- **Backend de Ocorrências (Google Sheets + Drive):** Em vez de usar um PostgreSQL, as ocorrências (textos, locais, categorias) enviadas pelo Aplicativo Cidadão são registradas como linhas em uma planilha do **Google Sheets** (Google Sheets API). As fotos anexadas são enviadas para pastas organizadas no **Google Drive** (Google Drive API), consumindo o limite generoso de 15GB por conta.
-- **Backend Climático (Supabase Exclusivo):** O banco Supabase foi "enxugado" e agora é dedicado *exclusivamente* à recepção em tempo real de dados das estações climáticas e ao armazenamento dos cálculos pesados do Índice IRIF (Risco de Incêndio).
-- **Autenticação Administrativa (Serverless Auth):** O login de gestores e secretarias não exige mais tabelas no banco. As credenciais administrativas são mantidas em Variáveis de Ambiente e gerenciadas via NextAuth/Sessões JWT locais.
-
-## 3. O ROTEAMENTO INTELIGENTE E GESTÃO DE HISTÓRICO
-O acesso à plataforma é unificado (`/`), mas a visualização e gestão são modulares:
-- **Cidadão (App Mobile):** A população usará o App para fotografar e enviar o GPS da ocorrência. O app se comunica com a API do Next.js.
-- **Administrador (Painel Web):** Os gestores da prefeitura acessam o painel, que lê o Google Sheets em tempo real para desenhar os Cards de Ocorrência na tela e plotar no mapa.
-- **Gestão de Histórico (Exportação PDF):** Como o banco de dados não guarda mais o histórico de ocorrências antigas, o próprio Frontend possui um gerador de PDF (via `html2pdf` ou `jspdf`) que permite aos administradores salvar o estado atual do mapa e a lista de despachos para arquivo morto off-line.
-
-## 4. MATRIZ DE VULNERABILIDADE E NÍVEIS OPERACIONAIS (MMVC)
-O município é governado por um estado de alerta sistêmico ditado pela MMVC, alterado pelo Gabinete:
-- **Nível 0:** Vigilância (Normal)
-- **Nível 1:** Atenção
-- **Nível 2:** Alerta
-- **Nível 3:** Alerta Máximo
-- **Nível 4:** Emergência (Desastre)
-
-## 5. INTEGRAÇÃO "EXACLIMA" E O ÍNDICE IRIF (Risco de Incêndio)
-- **Fórmula IRIF:** Pondera fatores climáticos dinâmicos e estáticos.
-- **Integração Técnica:** Uma Edge Function/Rota de API, rodando em cron (09h, 12h, 15h, 18h), consome os dados da API Exaclima. A função insere os dados nas tabelas remanescentes do PostgreSQL (Supabase) e calcula a pontuação N1-N5.
+O SMIIC foi desenvolvido para eliminar a fragmentação de informações durante eventos climáticos extremos no município de Cachoeiras de Macacu. Ele centraliza dados de telemetria meteorológica, alertas da Defesa Civil, ocorrências georreferenciadas e articulação das 28 secretarias/órgãos municipais em um único ecossistema:
+- **Prevenção e Monitoramento:** Acompanhamento de chuvas, vento, temperatura, umidade, radiação UV, qualidade do ar (PM2.5), radar meteorológico ao vivo e cálculo automático do **Índice de Risco de Incêndio Florestal (IRIF)**.
+- **Resposta e Auditoria Técnica:** Triagem, geolocalização, gestão em quadro Kanban e emissão de Laudo/Parecer Técnico por parte das secretarias e equipes de campo.
 
 ---
 
-## 6. DIAGRAMAS DE FLUXO DA NOVA ARQUITETURA
+## 2. STACK TECNOLÓGICO ATUALIZADO
 
-### 6.1. Fluxo de Ocorrências (Cidadão -> Prefeitura)
+### 2.1. Portal Web e Sala de Situação (`frontend_web`)
+- **Framework:** **Next.js `16.3.5`** (App Router) com **React `19.2.8`** e **Node.js `20+`**.
+- **Estilização:** **Tailwind CSS `v4`**.
+- **Cartografia Digital:** **Leaflet `1.9.4`** / **React-Leaflet `5.0`** renderizando camadas GeoJSON estáticas oficiais (`bairros.geojson`, `localidades.geojson`, `logradouros.geojson` e `ucs_geojson.geojson`).
+- **Gráficos e Relatórios:** **Recharts `3.10.1`** para visualização nativa das séries históricas das estações e geração de relatórios oficiais em PDF via impressão formatada (`window.print()`).
+
+### 2.2. Aplicativo Mobile (`mobile_app`)
+- **Framework:** **Expo SDK `57`** + **React Native `0.86.3`** (TypeScript) com **Expo Router**.
+- **Recursos Nativos:** `react-native-maps` (polígono oficial de Cachoeiras de Macacu e pinos piscantes por prioridade), `expo-location` (captura de coordenadas GPS), `expo-image-picker` (câmera e galeria) e barra de acessibilidade (alto contraste / escala de fonte).
+- **Perfis Integrados:**
+  - **Sou Cidadão (`/cidadao`, `/nova-ocorrencia`):** Visualização do nível operacional da cidade, alertas da Defesa Civil, mapa de ocorrências, 14 Pontos de Apoio (abrigos), discagem rápida de emergência (199, WhatsApp Defesa Civil, 193, 192, 190) e envio de avisos de situação com foto e GPS.
+  - **Sou Funcionário (`/funcionario`):** Painel de campo restrito a servidores autenticados para consulta de chamados pendentes e registro de **Parecer Técnico de Resolução** (`parecer_tecnico`, `equipe_responsavel`).
+
+### 2.3. Banco de Dados, Autenticação e Armazenamento (PostgreSQL / Supabase)
+- **Banco de Dados Relacional (PostgreSQL 15+):**
+  - `public.secretarias`: As 28 secretarias e órgãos municipais com cores de identidade.
+  - `public.solicitacao_acesso`: Controle de acesso de servidores (`analise`, `liberado`, `rejeitado`), perfil (`gabinete` ou `operacional`) e secretaria vinculada.
+  - `public.cidadaos`: Base de cidadãos sincronizada automaticamente com `auth.users` via trigger PL/pgSQL (`handle_new_cidadao_user`).
+  - `public.ocorrencias`: Registro unificado de chamados com geolocalização, `foto_url`, status (`Pendente`, `Em Atendimento`, `Concluido`) e auditoria de resolução técnica (`parecer_tecnico`, `equipe_responsavel`, `resolvido_por_nome`, `resolvido_por_email`, `resolvido_em`).
+  - `public.alertas_defesa_civil`: Gestão de alertas municipais (Nível 0 a Nível 4) com restrição exclusiva de emissão para operadores da Defesa Civil e log completo de auditoria.
+  - `public.administradores_master`: Credenciais de superusuários do painel `/admin`.
+  - `public.leituras_clima_irif` & `public.leituras_clima_historico_irif`: Dados telemétricos das estações meteorológicas e escores do IRIF.
+- **Armazenamento de Mídia (Supabase Storage):**
+  - Bucket `fotos-ocorrencias` para armazenamento das imagens enviadas pelo Aplicativo Mobile.
+
+---
+
+## 3. MÓDULOS E ROTAS DO SISTEMA WEB
+
+| Rota | Perfil de Acesso | Descrição Funcional |
+| :--- | :--- | :--- |
+| `/` | Público / Login | Tela de autenticação de servidores e formulário de solicitação de nova credencial. |
+| `/operacional` | Gabinete (*God View*) / Secretarias | Sala de Situação com mapa interativo, filtro automático por secretaria, barra de Status Operacional da Defesa Civil e cards de IRIF por estação. |
+| `/ocorrencias` | Gabinete / Secretarias | Quadro **Kanban** (*Pendentes*, *Em Atendimento*, *Resolvidos*) para despacho e atualização rápida de status. |
+| `/historico` | Gabinete / Secretarias | Acervo histórico de todas as ocorrências concluídas e seus respectivos relatórios de solução. |
+| `/panorama` | Gabinete / Secretarias | Visão unificada em tempo real dos painéis das estações HexaClima agrupadas por localidade (ativas e em manutenção). |
+| `/graficos` | Gabinete / Secretarias | Gráficos analíticos nativos (Chuva, Temperatura, Umidade, Vento, UV/Luz, PM2.5 e Pressão) com exportação oficial para PDF. |
+| `/radar` | Gabinete / Secretarias | Centro de Inteligência com Radar Meteorológico Ao Vivo (camadas de Vento, Chuva/Raios, Temperatura e Nuvens via modelo ECMWF/Windy). |
+| `/admin` | Super Admin (Master) | Gestão completa de servidores, cidadãos, solicitações pendentes, secretarias e auditoria de ocorrências. |
+| `/admin/irif` | Super Admin (Master) | Editor interativo dos pesos e fatores fisiográficos da fórmula do IRIF por estação. |
+
+---
+
+## 4. MATRIZ DE VULNERABILIDADE E NÍVEIS OPERACIONAIS (DEFESA CIVIL)
+O estado operacional do município é gerenciado pelo componente `StatusOperacionalManager` (exclusivo para operadores da Secretaria de Defesa Civil) e refletido instantaneamente no Painel Web e no Aplicativo Cidadão:
+- **Nível 0 — Normalidade:** Monitoramento de rotina, sem ameaça relevante (Verde).
+- **Nível 1 — Atenção:** Possibilidade de chuvas moderadas ou ventos (Amarelo).
+- **Nível 2 — Alerta:** Risco moderado de alagamentos ou deslizamentos (Laranja).
+- **Nível 3 — Alerta Máximo:** Alto risco de desastre, equipes em capacidade total (Vermelho).
+- **Nível 4 — Emergência:** Situação de desastre/calamidade instalada (Roxo).
+
+---
+
+## 5. DIAGRAMAS DE FLUXO DA ARQUITETURA ATUAL
+
+### 5.1. Fluxo de Ocorrências e Resolução Técnica (Cidadão → Sala de Situação → Equipe de Campo)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor POP as App Cidadão (Mobile)
-    participant NX as API Next.js (Vercel)
-    participant GDRIVE as Google Drive API
-    participant GSHEET as Google Sheets API
-    participant GAB as Painel Web (Gabinete)
+    actor CID as App Mobile (Cidadão)
+    participant STG as Supabase Storage (fotos-ocorrencias)
+    participant DB as PostgreSQL (Tabela ocorrencias)
+    participant WEB as Sala de Situação Web (/operacional & /ocorrencias)
+    actor FUNC as App Mobile (Funcionário Campo)
 
-    POP->>NX: Envia Dados (Foto, GPS, Relato: "Árvore Caída")
+    CID->>STG: Faz upload da foto do incidente
+    STG-->>CID: Retorna URL pública (foto_url)
+    CID->>DB: INSERT ocorrência (GPS, Categoria, Localidade, Prioridade, Secretaria Destino)
     
-    rect rgb(240, 248, 255)
-    Note over NX,GDRIVE: Processamento Serverless Zero-Cost
-    NX->>GDRIVE: Upload da Foto
-    GDRIVE-->>NX: Retorna Link da Imagem Compartilhada
-    NX->>GSHEET: Append Row (GPS, Texto, Data, Status, Link da Foto)
-    end
+    WEB->>DB: Lê ocorrências ativas (Auto-refresh / Filtro por Secretaria)
+    DB-->>WEB: Retorna chamados pendentes e plota no Mapa Leaflet / Kanban
     
-    GAB->>GSHEET: Painel lê a planilha periodicamente (Polling/SWR)
-    GSHEET-->>GAB: Retorna Ocorrências
-    GAB->>GAB: Renderiza Card com a foto do Drive e Plota Ponto no Mapa
+    FUNC->>DB: Consulta chamados pendentes da sua Secretaria
+    FUNC->>DB: UPDATE status = 'Concluido' + Parecer Técnico + Equipe Responsável
+    DB-->>WEB: Move ocorrência para o Acervo (/historico) e atualiza indicadores
 ```
 
-### 6.2. Fluxo de Autenticação e Exportação de Histórico
+### 5.2. Fluxo de Emissão de Alertas da Defesa Civil
 
 ```mermaid
 sequenceDiagram
-    actor ADM as Administrador / Gabinete
-    participant NX as Aplicação Next.js (Frontend)
-    participant ENV as Variáveis de Ambiente (.env)
-    participant GSHEET as Google Sheets API
+    autonumber
+    actor DC as Operador Defesa Civil (Painel Web)
+    participant DB as PostgreSQL (alertas_defesa_civil)
+    actor POP as App Mobile (Cidadão)
 
-    ADM->>NX: Acessa /admin e tenta Login
-    NX->>ENV: Valida Usuário e Senha (Hash)
-    ENV-->>NX: Sucesso -> Emite JWT/Cookie de Sessão
-    
-    ADM->>NX: Visualiza painel e altera status da ocorrência (Ex: "Resolvido")
-    NX->>GSHEET: Update Row (Atualiza status na planilha)
-    
-    ADM->>NX: Clica em "Gerar PDF de Histórico"
-    NX->>NX: Gera PDF off-line juntando os dados da planilha + mapa renderizado
-    NX-->>ADM: Faz o download automático do Relatório.pdf (Arquivo Morto)
+    DC->>DB: Desativa alerta anterior (registra data_encerramento e encerrado_por)
+    DC->>DB: INSERT novo alerta (Nível 0 a 4, Título, Mensagem, Auditoria do Emissor)
+    POP->>DB: Consulta alerta ativo ao abrir o Mapa Cidadão
+    DB-->>POP: Exibe banner colorido com Nível da Cidade e mensagem oficial da Defesa Civil
 ```

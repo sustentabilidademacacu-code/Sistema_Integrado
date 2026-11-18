@@ -89,6 +89,29 @@ export default function OcorrenciaCard({ oco, isOperacional = false }) {
         <p className="text-sm text-neutral-300 mb-4 bg-[#0a234f]/50 p-3 rounded-lg border border-[#133570]">
           &quot;{oco.descricao}&quot;
         </p>
+
+        {oco.foto_url && (
+          <div className="mb-4">
+            <p className="text-[10px] uppercase font-bold text-neutral-500 mb-1.5">📸 Evidência Fotográfica (Cidadão):</p>
+            <a
+              href={oco.foto_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block relative rounded-lg overflow-hidden border border-[#1e4896] group/img bg-[#0a234f]"
+              title="Clique para abrir a imagem em tamanho original"
+            >
+              <img
+                src={oco.foto_url}
+                alt={`Foto da ocorrência - ${oco.categoria || 'Registro'}`}
+                className="w-full h-44 object-cover transition-transform duration-300 group-hover/img:scale-105"
+                loading="lazy"
+              />
+              <span className="absolute bottom-2 right-2 bg-black/75 text-white text-[10px] font-bold px-2.5 py-1 rounded-md border border-white/20">
+                🔍 Ampliar Foto
+              </span>
+            </a>
+          </div>
+        )}
       </div>
       
       {!isResolving ? (

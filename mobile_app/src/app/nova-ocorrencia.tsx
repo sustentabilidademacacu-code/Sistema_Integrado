@@ -199,6 +199,7 @@ export default function NovaOcorrenciaScreen() {
   const [bairro, setBairro] = useState('');
   const [referencia, setReferencia] = useState('');
   const [imageUri, setImageUri] = useState<string | null>(null);
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
   const [termoAceito, setTermoAceito] = useState(false);
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
@@ -242,15 +243,40 @@ export default function NovaOcorrenciaScreen() {
   const pickImage = async () => {
     const p = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!p.granted) { Alert.alert('Permissão necessária', 'Permita o acesso à galeria.'); return; }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, quality: 0.7 });
-    if (!result.canceled) setImageUri(result.assets[0].uri);
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, quality: 0.7, base64: true });
+    if (!result.canceled) {
+      setImageUri(result.assets[0].uri);
+      setImageBase64(result.assets[0].base64 || null);
+    }
   };
 
   const takePhoto = async () => {
     const p = await ImagePicker.requestCameraPermissionsAsync();
     if (!p.granted) { Alert.alert('Permissão necessária', 'Permita o acesso à câmera.'); return; }
-    const result = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.7 });
-    if (!result.canceled) setImageUri(result.assets[0].uri);
+    const result = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.7, base64: true });
+    if (!result.canceled) {
+      setImageUri(result.assets[0].uri);
+      setImageBase64(result.assets[0].base64 || null);
+    }
+  };
+
+  const base64ToArrayBuffer = (base64: string): ArrayBuffer => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    const clean = base64.replace(/[^A-Za-z0-9+/]/g, '');
+    const len = clean.length;
+    const bufferLength = Math.floor((len * 3) / 4);
+    const bytes = new Uint8Array(bufferLength);
+    let p = 0;
+    for (let i = 0; i < len; i += 4) {
+      const encoded1 = chars.indexOf(clean[i]);
+      const encoded2 = chars.indexOf(clean[i + 1]);
+      const encoded3 = i + 2 < len ? chars.indexOf(clean[i + 2]) : 64;
+      const encoded4 = i + 3 < len ? chars.indexOf(clean[i + 3]) : 64;
+      bytes[p++] = (encoded1 << 2) | (encoded2 >> 4);
+      if (encoded3 !== 64 && p < bufferLength) bytes[p++] = ((encoded2 & 15) << 4) | (encoded3 >> 2);
+      if (encoded4 !== 64 && p < bufferLength) bytes[p++] = ((encoded3 & 3) << 6) | (encoded4 & 63);
+    }
+    return bytes.buffer;
   };
 
   const submitOcorrencia = async () => {
@@ -269,15 +295,22 @@ export default function NovaOcorrenciaScreen() {
       let fotoUrl: string | null = null;
       if (imageUri) {
         try {
-          const fileName = imageUri.split('/').pop() || `foto_${Date.now()}.jpg`;
-          const fileExt = fileName.split('.').pop() || 'jpg';
-          const storagePath = `public/${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-          const res = await fetch(imageUri);
-          const blob = await res.blob();
-          const { error: uploadError } = await supabase.storage.from('fotos-ocorrencias').upload(storagePath, blob);
+          const storagePath = `public/${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`;
+          let fileData: ArrayBuffer;
+          if (imageBase64) {
+            fileData = base64ToArrayBuffer(imageBase64);
+          } else {
+            const res = await fetch(imageUri);
+            fileData = await res.arrayBuffer();
+          }
+          const { error: uploadError } = await supabase.storage
+            .from('fotos-ocorrencias')
+            .upload(storagePath, fileData, { contentType: 'image/jpeg', upsert: true });
           if (!uploadError) {
             const { data: publicUrlData } = supabase.storage.from('fotos-ocorrencias').getPublicUrl(storagePath);
             fotoUrl = publicUrlData?.publicUrl || null;
+          } else {
+            console.log('Erro no upload Supabase Storage:', uploadError);
           }
         } catch (uploadErr) {
           console.log('Upload ignorado:', uploadErr);
@@ -493,7 +526,7 @@ export default function NovaOcorrenciaScreen() {
         {imageUri ? (
           <View style={styles.imagePreviewWrap}>
             <Image source={{ uri: imageUri }} style={styles.imagePreview} />
-            <TouchableOpacity style={styles.removePhotoBtn} onPress={() => setImageUri(null)}>
+            <TouchableOpacity style={styles.removePhotoBtn} onPress={() => { setImageUri(null); setImageBase64(null); }}>
               <Text style={styles.removePhotoText}>✕ Remover Foto</Text>
             </TouchableOpacity>
           </View>

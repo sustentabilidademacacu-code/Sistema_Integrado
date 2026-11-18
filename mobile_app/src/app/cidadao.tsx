@@ -13,7 +13,7 @@ import {
   Linking,
   Alert
 } from 'react-native';
-import MapView, { Marker, Callout, Polygon } from 'react-native-maps';
+import MapView, { Marker, Callout, Polygon } from '../components/MapComponents';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../context/ThemeContext';

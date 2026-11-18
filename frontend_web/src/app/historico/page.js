@@ -111,12 +111,30 @@ export default function HistoricoPage() {
                         <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider mb-1">Problema Relatado</p>
                         <p className="text-xs text-slate-300 italic">&quot;{oco.descricao}&quot;</p>
                       </div>
-                      {oco.relatorio_resolucao && (
+                      {oco.foto_url && (
+                        <a
+                          href={oco.foto_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block relative rounded-lg overflow-hidden border border-[#1e4896] my-1"
+                        >
+                          <img
+                            src={oco.foto_url}
+                            alt="Foto registrada pelo cidadão"
+                            className="w-full h-36 object-cover hover:opacity-90 transition-opacity"
+                            loading="lazy"
+                          />
+                          <span className="absolute bottom-1.5 right-1.5 bg-black/75 text-white text-[9px] font-bold px-2 py-0.5 rounded">
+                            🔍 Foto do Relato
+                          </span>
+                        </a>
+                      )}
+                      {(oco.relatorio_resolucao || oco.parecer_tecnico) && (
                         <>
                           <div className="w-full h-px bg-[#133570] my-1"></div>
                           <div>
-                            <p className="text-[9px] text-emerald-600 font-bold uppercase tracking-wider mb-1">Relatório de Solução</p>
-                            <p className="text-xs text-emerald-400 font-medium">{oco.relatorio_resolucao}</p>
+                            <p className="text-[9px] text-emerald-600 font-bold uppercase tracking-wider mb-1">Relatório / Parecer Técnico de Solução</p>
+                            <p className="text-xs text-emerald-400 font-medium">{oco.parecer_tecnico || oco.relatorio_resolucao}</p>
                           </div>
                         </>
                       )}

@@ -272,6 +272,26 @@ function OcorrenciaCard({ oco, onAdvance, onReturn, isConcluido, secColor, secNa
         &quot;{oco.descricao}&quot;
       </p>
 
+      {oco.foto_url && (
+        <a
+          href={oco.foto_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block relative rounded-lg overflow-hidden border border-[#1e4896] bg-[#03132e]"
+          title="Abrir foto da ocorrência em nova aba"
+        >
+          <img
+            src={oco.foto_url}
+            alt={`Foto - ${oco.categoria || 'Ocorrência'}`}
+            className="w-full h-36 object-cover hover:opacity-90 transition-opacity"
+            loading="lazy"
+          />
+          <span className="absolute bottom-1.5 right-1.5 bg-black/75 text-white text-[9px] font-bold px-2 py-0.5 rounded">
+            🔍 Ver Foto
+          </span>
+        </a>
+      )}
+
       {/* Secretária Label */}
       <div className="flex items-center gap-2 mt-1">
         <span className="w-2 h-2 rounded-full" style={{backgroundColor: secColor}}></span>

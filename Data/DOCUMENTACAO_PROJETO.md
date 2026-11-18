@@ -1,65 +1,81 @@
-# Documentação do Projeto: Sistema Integrado
+# Documentação Técnica e Operacional: Sistema Integrado (SMIIC)
 
-Este arquivo contém as principais informações sobre o projeto, incluindo chaves de API, variáveis de ambiente necessárias para a hospedagem (como na Vercel), e credenciais de acesso ao painel do administrador. 
-**Atenção:** Como este arquivo pode ser enviado para o GitHub, se o repositório for público, **NUNCA** deixe senhas reais aqui. Como o repositório da Secretaria é privado, é mais seguro, mas ainda assim tenha cuidado.
+Este arquivo reúne as informações essenciais sobre a configuração do projeto **SMIIC (Sistema Municipal Integrado de Inteligência Climática)**, incluindo variáveis de ambiente para o Portal Web (`frontend_web`) e Aplicativo Mobile (`mobile_app`), estrutura de bancos de dados e instruções de execução e deploy.
+
+> **Atenção de Segurança:** Nunca publique chaves privadas (`SUPABASE_SERVICE_ROLE_KEY` ou `GOOGLE_PRIVATE_KEY`) em repositórios públicos. Configure-as exclusivamente em arquivos `.env.local` (ignorados pelo Git) ou no painel de variáveis de ambiente do servidor/hospedagem.
 
 ---
 
-## 1. Variáveis de Ambiente (Vercel / Local)
-Para que o sistema funcione corretamente, as seguintes variáveis de ambiente precisam estar configuradas tanto no arquivo `.env.local` (para rodar no seu computador) quanto nas configurações do projeto na **Vercel** (Settings > Environment Variables).
+## 1. Estrutura do Monorepo
+
+O repositório `Sistema_Integrado` está organizado nos seguintes diretórios principais:
+- **`frontend_web/`**: Aplicação Web e Backend API desenvolvida em **Next.js 16.3.5 + React 19 + Tailwind CSS v4 + Leaflet + Recharts**.
+- **`mobile_app/`**: Aplicativo Mobile multiplataforma (Android / iOS) desenvolvido em **Expo SDK 57 + React Native 0.86.3 (TypeScript)**.
+- **`Data/`**: Documentação oficial de arquitetura, requisitos de hospedagem para a Prefeitura, scripts SQL (`supabase_setup.sql`) e bases de referência.
+- **`scratch/`**: Scripts utilitários de diagnóstico, migração e sincronização do banco PostgreSQL.
+
+---
+
+## 2. Variáveis de Ambiente
+
+### 2.1. Portal Web (`frontend_web/.env.local`)
+Para rodar o Portal Web localmente ou em produção (Vercel / VPS / Servidor da Prefeitura), configure as seguintes variáveis:
 
 - **`NEXT_PUBLIC_SUPABASE_URL`**
-  - **Valor:** `https://oawsmfizeeabuipxekci.supabase.co`
-  - **Descrição:** URL do seu banco de dados e autenticação no Supabase.
+  - **Valor Atual (Banco Operacional Principal):** `https://kheeajpqhwlyaqdsyvtn.supabase.co`
+  - **Observação:** Existe também a instância secundária de telemetria climática (`https://oawsmfizeeabuipxekci.supabase.co`), utilizada na rota `/api/get-clima` para leitura da tabela `leituras_clima_irif`.
 
 - **`NEXT_PUBLIC_SUPABASE_ANON_KEY`**
-  - **Valor:** `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9hd3NtZml6ZWVhYnVpcHhla2NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk2NjY0NzEsImV4cCI6MjEwNTI0MjQ3MX0.AOBVjmN7vPYKSNMQhPRi2HW5_r_goEZcRUNEQGUsIKU`
-  - **Descrição:** Chave pública de acesso anônimo do Supabase.
+  - **Descrição:** Chave pública anônima (`anon`) do projeto Supabase para autenticação e leitura segura via RLS.
 
-- **`GOOGLE_SHEET_ID`**
+- **`SUPABASE_SERVICE_ROLE_KEY`**
+  - **Descrição:** Chave administrativa (`service_role`) do Supabase. **Obrigatória** para o funcionamento das rotas `/api/admin/*` (aprovação de servidores, criação manual de contas, redefinição de senhas e exclusão de registros).
+
+- **`GOOGLE_SHEET_ID`** *(Opcional — Integração BI / Planilha)*
   - **Valor:** `1Hr05c-CAloZXVD3s-tc5QDhPnGjDptZJwHjGtEBcyB0`
-  - **Descrição:** O ID da planilha do Google Sheets (aquele código enorme que fica no link da planilha).
 
-- **`GOOGLE_SERVICE_ACCOUNT_EMAIL`**
-  - **Valor:** `robo-api@smiic-clima.iam.gserviceaccount.com` *(Observação: antes era outro email, mas este é o atual que configuramos)*
-  - **Descrição:** O email do "robô" da conta de serviço do Google Cloud que tem permissão de Editor na planilha.
+- **`GOOGLE_SERVICE_ACCOUNT_EMAIL`** *(Opcional — Integração BI / Planilha)*
+  - **Valor:** `robo-api@smiic-clima.iam.gserviceaccount.com`
 
-- **`GOOGLE_PRIVATE_KEY`**
-  - **Valor:** A chave privada gigante do Google Cloud.
-  - **ATENÇÃO NA VERCEL:** Quando for colar a `GOOGLE_PRIVATE_KEY` lá na Vercel, **não coloque as aspas duplas ("...")** no começo e no final. Copie o texto exato começando de `-----BEGIN PRIVATE KEY-----` até o `-----END PRIVATE KEY-----` e cole lá. O Vercel cuida das quebras de linha.
+- **`GOOGLE_PRIVATE_KEY`** *(Opcional — Integração BI / Planilha)*
+  - **Descrição:** Chave privada da Service Account do Google Cloud para a rota `/api/sync-clima`.
 
----
-
-## 2. Acesso de Administrador (Portal)
-As credenciais de administrador (Painel de Gestão de Acessos) são exclusivas do Gabinete.
-
-**Administrador Principal:**
-- **Nome de Usuário:** `Sustentabilidade_SIMIIC`
-- **Senha:** `SustentavelCLima2026@`
-
-*Nota: Esse é o usuário "Mestre" que aprova o cadastro dos outros servidores.*
+### 2.2. Aplicativo Mobile (`mobile_app/.env`)
+- **`EXPO_PUBLIC_SUPABASE_URL`**: `https://kheeajpqhwlyaqdsyvtn.supabase.co`
+- **`EXPO_PUBLIC_SUPABASE_ANON_KEY`**: Chave pública `anon` correspondente ao banco operacional.
 
 ---
 
-## 3. Links Importantes
-- **Planilha de Dados (Google Sheets):**
-  https://docs.google.com/spreadsheets/d/1Hr05c-CAloZXVD3s-tc5QDhPnGjDptZJwHjGtEBcyB0/edit
-- **Painel do Supabase:**
-  https://supabase.com/dashboard/project/oawsmfizeeabuipxekci
-- **Repositório GitHub Atual:**
-  https://github.com/sustentabilidademacacu-code/Sistema_Integrado
+## 3. Acesso ao Painel Administrativo Master (`/admin`)
+
+As credenciais do Painel de Gestão de Acessos (`/admin`) são validadas no servidor pela rota `/api/admin/login` consultando a tabela `public.administradores_master`:
+- **Usuário:** `Sustentabilidade_SIMIIC`
+- **Perfil:** Administrador Master (aprova cadastros de servidores, gerencia secretarias, cidadãos, ocorrências e acessa o editor da fórmula IRIF em `/admin/irif`).
 
 ---
 
-## 4. Como Rodar e Subir o Projeto (Vercel)
+## 4. Como Executar o Projeto Localmente
 
-**No seu Computador (Desenvolvimento):**
-1. Abra o terminal na pasta `frontend_web`.
-2. Rode `npm install` (caso não tenha instalado os pacotes).
-3. Rode `npm run dev`.
-4. Acesse `http://localhost:3000`.
+### 4.1. Portal Web (`frontend_web`)
+```bash
+cd frontend_web
+npm install
+npm run dev
+```
+Acesse `http://localhost:3000`.
 
-**Para subir atualizações (Vercel):**
-1. No seu computador, faça o commit: `git add .`, depois `git commit -m "sua mensagem"` e `git push`.
-2. **Atenção:** Sempre que fizer um push para o repositório, certifique-se de estar usando a **conta do GitHub principal** autorizada, senão a Vercel não aceitará a atualização.
-3. A Vercel vai ler a atualização automaticamente e colocar o site no ar. Não precisa fazer mais nada!
+Para compilar e rodar em servidor de produção (VPS / Servidor da Prefeitura):
+```bash
+cd frontend_web
+npm install
+npm run build
+npm run start
+```
+
+### 4.2. Aplicativo Mobile (`mobile_app`)
+```bash
+cd mobile_app
+npm install
+npx expo start
+```
+Use o aplicativo **Expo Go** no Android/iOS para ler o QR Code, ou pressione `w` para abrir a versão Web.
