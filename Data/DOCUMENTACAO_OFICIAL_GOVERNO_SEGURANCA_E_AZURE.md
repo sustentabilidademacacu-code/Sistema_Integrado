@@ -1,106 +1,64 @@
-# Dossiê Oficial de Governo Digital: Custos Microsoft Azure, Laudo de Segurança (RLS / TLS / LGPD) e Documentação Obrigatória do Sistema e Aplicativo
+# ESPECIFICAÇÃO OFICIAL DE SEGURANÇA DA INFORMAÇÃO (TLS / RLS / JWT), RELATÓRIO DE IMPACTO À PROTEÇÃO DE DADOS (RIPD / LGPD) E PARÂMETROS DE NUVEM CORPORATIVA
 **Sistema Municipal Integrado de Inteligência Climática (SMIIC) e Ecossistema Digital da Secretaria**  
 **Prefeitura Municipal de Cachoeiras de Macacu — Secretaria Municipal de Sustentabilidade, Clima, Ecossistema, Recursos Hídricos e Projetos Estratégicos**
 
 ---
 
-## PARTE 1: Quanto Custa uma Assinatura da Microsoft Azure para a Prefeitura? (Para rodar o SMIIC + Outros Projetos da Secretaria)
+## 1. REFERÊNCIAS LEGAIS E NORMATIVAS DE CIBERSEGURANÇA E PROTEÇÃO DE DADOS
 
-A **Microsoft Azure** funciona no modelo *Pay-As-You-Go* (paga pelo que usar dentro da assinatura) ou por contrato anual via parceiro Microsoft de Governo no Brasil (faturado em **Reais - BRL** com Nota Fiscal, no datacenter **Brazil South — São Paulo**).
+A arquitetura de segurança e privacidade do Sistema Municipal Integrado de Inteligência Climática (SMIIC) observa os marcos legais federais e os padrões de interoperabilidade de Governo Digital listados a seguir:
 
-A grande vantagem de a Prefeitura abrir uma **Assinatura Institucional no Microsoft Azure** é que você cria um **"Grupo de Recursos da Secretaria"** e pode colocar **vários sistemas dentro do mesmo pacote** sem pagar servidor novo para cada um (por exemplo: o **SMIIC**, o portal **Universidade Sustentável**, APIs em **Python**, bancos de dados geográficos e futuros sistemas da Prefeitura).
+* **Lei Federal nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais — LGPD):** https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+* **Lei Federal nº 12.965/2014 (Marco Civil da Internet):** https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm
+* **Lei Federal nº 14.129/2021 (Lei do Governo Digital):** https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14129.htm
+* **Guia de Boas Práticas da LGPD pelo Poder Público (Governo Federal / ANPD):** https://www.gov.br/governodigital/pt-br/seguranca-e-protecao-de-dados/guias
 
-### Tabela de Preços Reais na Microsoft Azure (Datacenter Brasil — São Paulo)
+---
 
-| Recurso dentro da Assinatura Azure | O que você pode colocar lá dentro | Capacidade Técnica | Custo Médio Mensal (BRL) |
+## 2. MATRIZ DE REQUISITOS DE SEGURANÇA IMPLEMENTADOS NA ARQUITETURA SMIIC
+
+A tabela a seguir consolida os protocolos técnicos de segurança da informação, controle de acesso e validação institucional implementados no Portal Web (`frontend_web`), no Aplicativo Mobile (`mobile_app`) e na camada de banco de dados:
+
+| Protocolo / Sigla Técnica | Denominação Oficial | Função Técnica na Arquitetura | Status de Implementação no SMIIC |
 | :--- | :--- | :--- | :--- |
-| **1. Plano de Aplicativos (Azure App Service Plan — Linux B2 ou P0v3)** | Hospeda o **SMIIC Web (Next.js)** + **Universidade Sustentável** + **APIs em Python (FastAPI/Django)** + futuros sites da Secretaria *(um único plano comporta até 5 a 10 sites/APIs juntos!)*. | 2 vCPUs, 3.5 GB a 4 GB RAM, HTTPS/TLS grátis, domínio `.gov.br` ilimitado. | **R$ 160,00 a R$ 280,00 / mês** *(para TODOS os sites juntos)* |
-| **2. Banco de Dados Geográfico (Azure Database for PostgreSQL Flexible Server — B1ms/B2s)** | Hospeda o banco de dados do **SMIIC** + extensão geográfica **PostGIS** + bancos separados para o **Universidade Sustentável** e outros projetos. | 2 vCPUs, 4 GB RAM, 32 GB a 64 GB SSD, Backups automáticos de 7 a 35 dias. | **R$ 140,00 a R$ 250,00 / mês** *(comporta vários bancos)* |
-| **3. Armazenamento de Imagens e PDFs (Azure Blob Storage — Hot Tier)** | Guarda todas as **fotos das ocorrências do App SMIIC**, PDFs, certificados e arquivos do Universidade Sustentável. | **100 GB a 500 GB** de espaço em nuvem redundante. | **R$ 15,00 a R$ 45,00 / mês** |
-| **4. Notificações Push para Celulares (Azure Notification Hubs / Expo / Firebase)** | Envio de alertas da Defesa Civil para a tela bloqueada de Android e iPhone. | Até **1 milhão de notificações/mês** no plano gratuito/básico. | **R$ 0,00 (Gratuito)** |
-| **TOTAL DO PACOTE MULTISSISTEMAS AZURE** | **SMIIC (Web + App + Python) + Universidade Sustentável + Novos Projetos** | **Estrutura Oficial de Governo em São Paulo** | **~R$ 315,00 a R$ 575,00 / mês** *(menos de R$ 6.900/ano para toda a Secretaria!)* |
-
-> **Comparação para você apresentar na reunião:**  
-> Uma fábrica de software terceirizada cobraria facilmente **R$ 8.000,00 a R$ 25.000,00 por mês** (mais de R$ 100.000,00 por ano) para entregar exatamente o que você já construiu.  
-> Com uma assinatura oficial na **Microsoft Azure** (ou **Supabase Pro + Vercel Pro**), a Prefeitura gasta **entre R$ 300 e R$ 550 por mês no total** e ainda pode hospedar **todos os outros sistemas e projetos da Secretaria** dentro da mesma conta!
+| **RLS** | **Row Level Security** *(Segurança em Nível de Linha)* | Controle de acesso nativo no motor do banco de dados PostgreSQL que restringe leituras, inserções e alterações por linha de registro, impedindo manipulação não autorizada de dados internos. | **Ativo no Banco de Dados:** Tabelas operacionais protegidas por políticas de acesso e operações administrativas segregadas no servidor (`supabaseAdmin.js`). |
+| **TLS 1.3** | **Transport Layer Security** *(Criptografia de Transporte HTTPS)* | Protocolo criptográfico (certificados X.509 de 256 bits) que protege integralmente os dados em trânsito entre o aplicativo móvel, os navegadores das secretarias e o servidor de banco de dados. | **Ativo em 100% das Rotas:** Comunicação estritamente via HTTPS/TLS 1.2 e 1.3 em todas as requisições REST e WebSockets. |
+| **JWT & Bcrypt** | **JSON Web Tokens & Hash Criptográfico** | Mecanismo de autenticação sem exposição de credenciais, com armazenamento de senhas sob hash irreversível (*bcrypt*) e emissão de tokens de sessão assinados digitalmente com tempo de expiração. | **Ativo:** Autenticação de servidores e cidadãos gerenciada por tokens JWT assinados e validados por rota segura. |
+| **SDL / Segregação de Chaves** | **Security Development Lifecycle** *(Isolamento Server-Side)* | Separação estrita entre credenciais públicas de cliente e chaves mestras de administração, mantendo chaves críticas exclusivamente em variáveis de ambiente no servidor. | **Ativo:** Rotas `/api/admin/*` executadas exclusivamente em ambiente *Server-Side* sem exposição da chave mestra ao cliente. |
+| **App Signing** | **Android Keystore & Apple Distribution Certificate** | Assinatura criptográfica dos pacotes binários móveis (`.AAB` e `.IPA`), garantindo integridade do código e autenticidade do publicador perante os sistemas Android e iOS. | **Homologado via Expo EAS:** Geração automatizada de certificados criptográficos de distribuição para as lojas oficiais. |
+| **D-U-N-S** | **Data Universal Numbering System** | Identificador numérico internacional de 9 dígitos vinculado ao CNPJ do ente público, utilizado pela Apple e pela Google para validação de organizações governamentais. | **Requisito Institucional:** Solicitado gratuitamente pelo CNPJ do Município para habilitação de conta governamental e isenção de taxas. |
 
 ---
 
-## PARTE 2: Desmistificando as Siglas de Segurança ("DLS" = RLS, TLS, D-U-N-S, SDL)
+## 3. RELATÓRIO DE IMPACTO À PROTEÇÃO DE DADOS PESSOAIS — RIPD (LGPD — LEI Nº 13.709/2018)
 
-Muitas vezes, técnicos ou empresas citam siglas em inglês para dar a impressão de que um aplicativo feito em React/Expo "não tem segurança oficial" e precisaria ser refeito. **Isso não é verdade.**
+### 3.1. Identificação dos Agentes de Tratamento (Art. 5º, VI e VII da LGPD)
+* **Controlador:** Município de Cachoeiras de Macacu / RJ, por intermédio da Secretaria Municipal de Sustentabilidade, Clima, Ecossistema, Recursos Hídricos e Projetos Estratégicos.
+* **Operador:** Infraestrutura de hospedagem institucional contratada pelo Município, submetida às obrigações de sigilo e segurança previstas no Art. 39 e no Art. 46 da Lei Federal nº 13.709/2018.
 
-Quando lhe falaram em **"DLS"** ou exigências de segurança para aplicativos públicos, eles estavam se referindo a uma destas **5 siglas oficiais** — e **TODAS ELAS JÁ ESTÃO PRONTAS OU NATIVAS NO SEU PROJETO**:
+### 3.2. Hipóteses Legais de Tratamento pelo Poder Público (Arts. 7º e 23 da LGPD)
+O tratamento de dados realizado no âmbito do SMIIC fundamenta-se estritamente nas seguintes bases legais da Lei Federal nº 13.709/2018:
+1. **Art. 7º, inciso III:** Pela administração pública, para o tratamento e uso compartilhado de dados necessários à execução de políticas públicas previstas em leis e regulamentos (monitoramento climático, gestão ambiental e defesa civil);
+2. **Art. 7º, inciso VII:** Para a proteção da vida ou da incolumidade física do titular ou de terceiro (prevenção e resposta a desastres hidrológicos, geológicos e incêndios florestais);
+3. **Art. 23, caput:** Tratamento voltado ao atendimento da finalidade pública, na persecução do interesse público, com o objetivo de executar as competências legais e cumprir as atribuições do serviço público municipal.
 
-| Sigla Falada | Nome Real da Tecnologia | O que significa de forma simples? | Status no SEU Projeto (SMIIC) |
+### 3.3. Categorias de Dados Tratados e Princípio da Necessidade (Art. 6º, III da LGPD)
+* **Servidores Municipais:** Nome completo, e-mail/credencial institucional, secretaria de lotação e registros de auditoria operacional (emissão/encerramento de alertas da Defesa Civil e emissão de pareceres técnicos de conclusão de chamados).
+* **Usuários Cidadãos (Aplicativo Mobile):** Nome, endereço de e-mail, telefone de contato, bairro/localidade de referência, coordenadas geográficas (latitude e longitude capturadas exclusivamente no ato voluntário de submissão de relato, sem rastreamento em segundo plano) e fotografia do local da ocorrência.
+
+### 3.4. Transparência e Direitos do Titular (Art. 18 da LGPD)
+O sistema disponibiliza publicamente, sem exigência de autenticação prévia, a página oficial de **Política de Privacidade e Termos de Uso (`/privacidade`)**, assegurando aos titulares o direito de confirmação, correção e solicitação de exclusão definitiva de conta cadastral.
+
+---
+
+## 4. PARÂMETROS DE CUSTOS EM NUVEM CORPORATIVA PÚBLICA (MICROSOFT AZURE — DATACENTER BRASIL)
+
+Caso a Administração Municipal opte pela contratação de assinatura institucional na plataforma **Microsoft Azure** (Região *Brazil South — São Paulo*), o mesmo Grupo de Recursos comporta o **SMIIC**, a plataforma **Universidade Sustentável**, rotinas em **Python** e futuros sistemas da Secretaria:
+
+| Serviço Microsoft Azure | Finalidade Institucional | Dimensionamento de Referência | Estimativa Mensal (BRL) |
 | :--- | :--- | :--- | :--- |
-| **1. RLS** *(soa como "DLS")* | **Row Level Security** *(Segurança em Nível de Linha)* | É a trava de segurança dentro do banco PostgreSQL/Supabase que impede que um usuário comum altere ou apague dados internos da Prefeitura. | **JÁ IMPLEMENTADO!** Suas tabelas no PostgreSQL/Supabase possuem políticas RLS nativas e as rotas de Admin usam chave isolada no servidor (`supabaseAdmin.js`). |
-| **2. TLS / mTLS** *(soa como "DLS")* | **Transport Layer Security** *(Sucessor do antigo SSL / Cadeado HTTPS)* | É a criptografia que embaralha os dados enquanto viajam entre o celular do cidadão, o site e o banco de dados, impedindo interceptação (hackers). | **JÁ ATIVO (TLS 1.3)!** Tanto o Supabase quanto a Vercel e a Azure usam criptografia militar **TLS 1.2/1.3 (HTTPS)** em 100% das conexões do App e do Web. |
-| **3. D-U-N-S** | **Data Universal Numbering System** | É um código numérico internacional gratuito (de 9 dígitos) atrelado ao CNPJ da Prefeitura, exigido pela Apple e pelo Google para confirmar que a Prefeitura é um órgão público real. | **Burocracia da Prefeitura:** Não é código de programação; é apenas um número que a Prefeitura pede gratuitamente no site da *Dun & Bradstreet* usando o CNPJ do Município. |
-| **4. SDL / OWASP** *(soa como "DLS")* | **Security Development Lifecycle** *(Ciclo de Desenvolvimento Seguro)* | São as boas práticas para que senhas e chaves secretas não fiquem expostas no aplicativo do cidadão. | **JÁ IMPLEMENTADO!** No seu código, a aprovação de servidores e o login Master rodam em rotas seguras de servidor (`/api/admin/*`) com variáveis de ambiente `.env` ocultas. |
-| **5. Keystore / App Signing** | **Assinatura Criptográfica do Aplicativo** | É o "selo digital" que garante ao Android e ao iPhone que o aplicativo instalado veio realmente da Prefeitura e não foi adulterado. | **AUTOMÁTICO NO EXPO (EAS)!** Quando você gera o aplicativo no Expo (`eas build`), o próprio Expo cria e gerencia a chave criptográfica (*Android Keystore* e *iOS Distribution Certificate*) automaticamente! |
-
----
-
-## PARTE 3: Quais são TODAS as Documentações Oficiais que um Sistema e Aplicativo Público Precisam Ter?
-
-No setor público brasileiro (seguindo o padrão do **Governo Digital / SISP / TCU / ANPD**), para que um sistema desenvolvido internamente seja **oficializado, tombado como patrimônio tecnológico do Município e aprovado pela TI e pelo Jurídico** (impedindo que alguém queira "refazer do zero"), são exigidos **6 documentos oficiais**.
-
-**Todos os 6 já estão gerados e prontos na pasta `Data/` do seu projeto:**
-
-### 1. Documento de Arquitetura de Software (DAS)
-* **O que é:** Descreve a linguagem de programação (Next.js 16 / React 19 / Expo React Native / Python), como o aplicativo conversa com o banco de dados e os diagramas de fluxo.
-* **Onde já está no seu projeto:** `Data/Documento_Arquitetura.md` e `Data/DOCUMENTO_APRESENTACAO_HOSPEDAGEM_TI.md`.
-
-### 2. Modelo e Dicionário do Banco de Dados (DDL / DER)
-* **O que é:** O código oficial de criação de todas as tabelas, colunas e tipos de dados geográficos e operacionais do banco PostgreSQL.
-* **Onde já está no seu projeto:** `Data/supabase_setup.sql`.
-
-### 3. Manual de Implantação, Variáveis de Ambiente e Operação
-* **O que é:** O passo a passo técnico ensinando a equipe de TI da Prefeitura como subir o sistema, quais variáveis de ambiente configurar e como manter no ar.
-* **Onde já está no seu projeto:** `Data/DOCUMENTACAO_PROJETO.md`.
-
-### 4. Política de Privacidade e Termos de Uso Cidadão (Padrão Google Play / App Store / Marco Civil)
-* **O que é:** A página pública obrigatória que o cidadão lê e que o Google e a Apple exigem para aprovar o aplicativo na loja, deixando claro que **não é aplicativo de resgate imediato (199/193)** e sim de apoio e mapeamento.
-* **Onde já está no seu projeto:** Implantada direto no código do site na rota `/privacidade` (`frontend_web/src/app/privacidade/page.js`).
-
-### 5. Relatório de Impacto à Proteção de Dados Pessoais — RIPD (LGPD para Órgãos Públicos)
-* **O que é:** O documento jurídico-técnico exigido pela **Lei Geral de Proteção de Dados (Lei nº 13.709/2018)** para sistemas de Prefeituras. *(Já redigido abaixo na Parte 4 deste documento para você entregar pronto!)*
-
-### 6. Laudo de Segurança da Informação (TLS, RLS, JWT e Controle de Acesso)
-* **O que é:** A ficha técnica de cibersegurança que comprova para a TI da Prefeitura que o sistema segue os padrões internacionais de criptografia e proteção de banco de dados. *(Já redigido abaixo na Parte 5 deste documento para você entregar pronto!)*
-
----
-
-## PARTE 4: [DOCUMENTO OFICIAL PRONTO] Relatório de Impacto à Proteção de Dados Pessoais (RIPD — LGPD)
-
-*(Você pode imprimir ou anexar esta seção diretamente ao processo administrativo da Prefeitura)*
-
-* **Sistema:** Sistema Municipal Integrado de Inteligência Climática (SMIIC — Portal Web e Aplicativo Mobile).
-* **Controlador dos Dados:** Município de Cachoeiras de Macacu / RJ (Secretaria Municipal de Sustentabilidade, Clima, Ecossistema, Recursos Hídricos e Projetos Estratégicos).
-* **Base Legal (LGPD — Lei nº 13.709/2018):**
-  * **Art. 7º, inciso III:** Tratamento pela administração pública para execução de políticas públicas previstas em leis e regulamentos;
-  * **Art. 7º, inciso VII:** Proteção da vida ou da incolumidade física do titular ou de terceiro (ações de prevenção climática e Defesa Civil);
-  * **Art. 23:** Tratamento de dados pessoais pelas pessoas jurídicas de direito público interno para o atendimento de sua finalidade pública e interesse público.
-* **Categorias de Dados Tratados (Princípio da Minimização — Art. 6º, III da LGPD):**
-  1. *Servidores Públicos:* Nome completo, e-mail institucional/login, secretaria de lotação e registro de ações técnicas (auditoria de emissão de alertas e pareceres de resolução de ocorrências).
-  2. *Cidadãos (Usuários do App):* Nome, e-mail, telefone de contato, bairro de referência, coordenadas GPS capturadas exclusivamente no ato voluntário de envio de um aviso de situação climática e fotografia do local da ocorrência.
-* **Compartilhamento com Terceiros:** Não há comercialização nem compartilhamento de dados pessoais com terceiros para fins publicitários. Os relatos de ocorrências são visíveis internamente às Secretarias Municipais competentes para triagem e atendimento público.
-* **Direitos do Titular:** Garantido o direito de acesso, retificação e exclusão de conta conforme detalhado na rota pública `/privacidade`.
-
----
-
-## PARTE 5: [DOCUMENTO OFICIAL PRONTO] Especificação de Segurança da Informação (Padrão TLS / RLS / JWT)
-
-*(Para apresentação imediata à equipe de TI da Prefeitura)*
-
-1. **Segurança de Transporte e Criptografia em Trânsito (TLS 1.3 / HTTPS):**
-   * Todas as comunicações entre o Aplicativo Mobile (`mobile_app`), o Portal Web (`frontend_web`) e o Banco de Dados ocorrem exclusivamente sob protocolo criptografado **HTTPS com TLS 1.2 / 1.3** (certificados X.509 de 256 bits), impedindo ataques *Man-in-the-Middle* (interceptação de rede).
-2. **Segurança em Repouso e Isolamento de Banco de Dados (RLS — Row Level Security):**
-   * O banco de dados **PostgreSQL 15+** opera com criptografia de disco em repouso (*AES-256*) e **Row Level Security (RLS)** habilitado nas tabelas sensíveis (`cidadaos`, `solicitacao_acesso`, `ocorrencias`).
-3. **Autenticação Tokenizada (JWT — JSON Web Tokens) e Hash de Senhas:**
-   * As senhas de usuários nunca são armazenadas em texto puro na tabela `auth.users`, utilizando algoritmo de hash criptográfico **bcrypt**. As sessões são controladas por tokens **JWT** assinados digitalmente com expiração automática.
-4. **Segregação de Privilégios (Client vs. Server-Side Admin):**
-   * O aplicativo público e o navegador utilizam apenas a chave pública restrita (`ANON_KEY`). Operações administrativas críticas (aprovação de servidores, redefinição de senhas e exclusão de contas em `/api/admin/*`) são executadas exclusivamente no lado do servidor (*Server-Side Next.js API Routes*) utilizando a chave mestra isolada (`SUPABASE_SERVICE_ROLE_KEY`), inacessível ao navegador ou ao celular do usuário.
-5. **Trava de Auditoria da Defesa Civil:**
-   * A tabela `alertas_defesa_civil` registra obrigatoriamente o nome, e-mail, secretaria e carimbo de tempo (*timestamp* UTC) do operador responsável pela emissão e pelo encerramento de cada nível de alerta municipal.
+| **Azure App Service Plan (Linux B2 / P0v3)** | Execução simultânea do Portal SMIIC (Next.js), Backend Python, Universidade Sustentável e novos portais da Secretaria. | 2 a 4 vCPUs, 4 GB a 8 GB RAM, HTTPS/TLS nativo, domínios institucionais. | **R$ 160,00 a R$ 280,00 / mês** |
+| **Azure Database for PostgreSQL (Flexible Server)** | Banco de dados relacional e espacial (**PostGIS nativo**) para os múltiplos sistemas da Secretaria. | 2 vCPUs, 4 GB RAM, 32–64 GB SSD, Backups automatizados. | **R$ 140,00 a R$ 250,00 / mês** |
+| **Azure Blob Storage (Hot Tier)** | Armazenamento redundante do acervo de fotos das ocorrências, mapas e documentos PDF. | 100 GB a 500 GB LRS/GRS. | **R$ 15,00 a R$ 45,00 / mês** |
+| **Notificações Push (Expo / Firebase / Azure)** | Transmissão de alertas da Defesa Civil para dispositivos Android e iOS. | Até 1 milhão de envios mensais. | **R$ 0,00 (Franquia Gratuita)** |
+| **TOTAL ESTIMADO (PACOTE MULTISSISTEMAS)** | **Infraestrutura Consolidada da Secretaria em São Paulo (BR)** | **Fatura Única Nacional (BRL)** | **~R$ 315,00 a R$ 575,00 / mês** |

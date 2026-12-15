@@ -1,86 +1,55 @@
-# Guia Completo de Oficialização, Respaldo Jurídico e Publicação nas Lojas (SMIIC)
+# DIRETRIZES DE OFICIALIZAÇÃO JURÍDICA, RESPONSABILIDADE CIVIL E REQUISITOS PARA PUBLICAÇÃO NAS LOJAS OFICIAIS (GOOGLE PLAY E APPLE APP STORE)
 **Prefeitura Municipal de Cachoeiras de Macacu — Secretaria Municipal de Sustentabilidade, Clima, Ecossistema, Recursos Hídricos e Projetos Estratégicos**
 
-Este documento responde de forma prática, técnica e jurídica a todas as exigências para **oficializar o sistema SMIIC e seu Aplicativo Mobile** perante a Prefeitura, a Procuradoria Jurídica, a equipe de TI e as lojas oficiais (**Google Play Store** e **Apple App Store**).
+---
+
+## 1. ENQUADRAMENTO JURÍDICO DO APLICATIVO CIDADÃO: PLATAFORMA DE APOIO, PREVENÇÃO E MAPEAMENTO COLABORATIVO
+
+Para fins de segurança jurídica da Administração Municipal (em face do **Art. 37, § 6º, da Constituição Federal**), o módulo público do Aplicativo SMIIC é técnica e juridicamente estruturado como um instrumento de **Ciência Cidadã, Prevenção Comunitária e Mapeamento Colaborativo de Situações Climáticas e Ambientais**, não se confundindo com os serviços telefônicos de despacho de socorro imediato e salvamento (199 da Defesa Civil e 193 do Corpo de Bombeiros).
+
+### Mecanismos de Salvaguarda Jurídica Implementados no Código-Fonte
+1. **Destaque Prioritário aos Canais de Socorro no Topo da Interface (`mobile_app/src/app/nova-ocorrencia.tsx`):** A tela de envio de relatos apresenta, em posição de destaque superior, botão de acionamento telefônico imediato da Defesa Civil (`199` e Plantão Municipal), além de grade de discagem rápida para Bombeiros (`193`), SAMU (`192`) e Polícia Militar (`190`) na tela inicial (`mobile_app/src/app/index.tsx`).
+2. **Termo de Ciência Obrigatório Pré-Envio (*Opt-In* Expresso):** O formulário de mapeamento exibe aviso legal explícito informando que o registro destina-se ao monitoramento da Sala de Situação e **não aciona despacho automático de viaturas de resgate**, exigindo que o usuário marque caixa de confirmação obrigatória (*checkbox*) antes da liberação do botão de envio.
+3. **Política de Privacidade e Termos de Uso Públicos (`/privacidade`):** A rota pública `frontend_web/src/app/privacidade/page.js` formaliza:
+   - A cláusula de natureza informativa e isenção de socorro emergencial;
+   - A base legal de tratamento de dados pelo Poder Público (**Arts. 7º, III e VII, e 23 da Lei Federal nº 13.709/2018 — LGPD**);
+   - A advertência legal quanto à vedação de trotes e comunicações falsas de perigo ou calamidade (**Art. 340 do Código Penal Brasileiro — Decreto-Lei nº 2.848/1940** e **Art. 41 da Lei de Contravenções Penais — Decreto-Lei nº 3.688/1941**).
+
+### Links Oficiais da Legislação Citada
+* **Constituição da República Federativa do Brasil (Art. 37, § 6º):** https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm
+* **Lei Federal nº 13.709/2018 (LGPD):** https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+* **Código Penal Brasileiro (Art. 340 — Falsa comunicação de crime ou contravenção):** https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm
+* **Lei das Contravenções Penais (Art. 41 — Falso alarme):** https://www.planalto.gov.br/ccivil_03/decreto-lei/del3688.htm
 
 ---
 
-## 1. Respaldo Jurídico: "Aplicativo de Ajuda e Mapeamento" vs. "Serviço de Socorro"
+## 2. REQUISITOS INSTITUCIONAIS PARA ABERTURA E VERIFICAÇÃO DAS CONTAS GOVERNAMENTAIS NAS LOJAS OFICIAIS
 
-A sua preocupação jurídica é **fundamental e totalmente pertinente**. No Direito Administrativo Brasileiro (Art. 37, §6º da Constituição Federal — Responsabilidade Civil do Estado por Omissão Específica), se um aplicativo público prometer "Acionar Resgate / Socorro" e uma viatura demorar ou não chegar a tempo, o Município (e os gestores responsáveis) pode sofrer questionamentos judiciais.
+As diretrizes globais da **Google Play Store (Android)** e da **Apple App Store (iOS)** determinam que aplicativos oficiais que utilizam brasões e insígnias governamentais sejam vinculados à pessoa jurídica do órgão público competente:
 
-### Como o SMIIC já está blindado juridicamente (e como formalizar isso):
-1. **Enquadramento Legal Correto:** O aplicativo SMIIC **NÃO é um sistema de despacho de socorro de urgência (199/193)**. Ele é juridicamente classificado como uma **Plataforma de Ciência Cidadã, Monitoramento Preventivo e Mapeamento Colaborativo de Situações Climáticas**.
-2. **Dupla Trava de Ciência no Aplicativo (Já implementada em `nova-ocorrencia.tsx`):**
-   - No topo da tela de envio há um botão vermelho gigante de discagem direta para a Defesa Civil (`Ligue Agora: 199 / Plantão`).
-   - Há um card amarelo de **Aviso Legal Importante** informando que o formulário é apenas para **AVISO e MAPEAMENTO** e **NÃO aciona resgate, viatura ou equipe de socorro**.
-   - O botão "Enviar" **só é desbloqueado** quando o cidadão marca o *checkbox* obrigatório: *"Declaro que compreendo que este formulário é apenas para AVISO e mapeamento e NÃO aciona resgate"*.
-3. **Página Oficial de Política de Privacidade e Termos de Uso (`/privacidade`):**
-   - Foi criada no portal Web a rota pública `/privacidade` (`frontend_web/src/app/privacidade/page.js`), contendo:
-     - **Cláusula de Isenção de Socorro Imediato**;
-     - **Base Legal da LGPD para o Poder Público** (Art. 7º, III e Art. 23 da Lei Federal nº 13.709/2018 — execução de políticas públicas de proteção e defesa civil);
-     - **Advertência contra Trotes e Falsos Alarmes** (Art. 340 do Código Penal — Comunicação falsa de crime ou de calamidade).
+| Requisito Institucional | Finalidade perante Google Play e Apple App Store | Providência Administrativa Necessária |
+| :--- | :--- | :--- |
+| **1. Conta Institucional de Organização (CNPJ + D-U-N-S)** | Comprovação da existência jurídica do Município para abertura de conta *Organization / Government* e concessão de isenção de anuidade na Apple (*Fee Waiver*). | Disponibilização do Cartão CNPJ do Município e solicitação gratuita do código internacional **D-U-N-S** junto à *Dun & Bradstreet*. |
+| **2. E-mail Institucional Oficial** | Titularidade administrativa das contas nas lojas (*Google Play Console* e *Apple Developer*) e canal oficial de contato da LGPD. | Criação de endereço de e-mail institucional dedicado ao sistema (ex: `smiic@...` ou `sustentabilidade@...`). |
+| **3. Ofício / Termo de Autorização Governamental** | Comprovação documental exigida na *Declaração de Apps Governamentais* do Google Play Console para uso do Brasão Municipal e publicação oficial. | Emissão de Ofício timbrado assinado pelo Secretário da Pasta e/ou Prefeito Municipal autorizando a publicação e operação técnica do aplicativo SMIIC. |
+| **4. Domínio Web Oficial com Certificado HTTPS** | Hospedagem pública da Política de Privacidade (`/privacidade`) e verificação de propriedade de domínio no console das lojas. | Configuração do domínio oficial do sistema na infraestrutura de hospedagem contratada. |
 
----
-
-## 2. O Que a Prefeitura Precisa Fornecer de Autorizações para Você?
-
-Para que você tenha **100% de segurança jurídica e institucional** para operar, hospedar e publicar o sistema e o aplicativo em nome do Município, solicite formalmente à Prefeitura (Secretaria / Gabinete / TI) os **5 itens abaixo**:
-
-### Item 1: Termo/Ofício de Autorização de Desenvolvimento, Operação e Publicação
-Um documento simples (Ofício ou Portaria assinado pelo Secretário da Pasta e/ou Prefeito) declarando que:
-* O sistema **SMIIC (Portal Web e Aplicativo Mobile)** é um projeto institucional oficial da **Secretaria Municipal de Sustentabilidade, Clima, Ecossistema, Recursos Hídricos e Projetos Estratégicos**;
-* Você está formalmente autorizado a administrar o código-fonte, configurar os serviços em nuvem e submeter o aplicativo às lojas Google Play e Apple App Store em nome do Município;
-* Autoriza o uso oficial do **Brasão do Município de Cachoeiras de Macacu** e da identidade visual das Secretarias dentro do sistema e nas lojas de aplicativos.
-
-### Item 2: E-mail Institucional Oficial (`@cachoeirasdemacacu.rj.gov.br`)
-* **Por que é obrigatório?** Nem o Google nem a Apple aceitam e-mail `@gmail.com` para validar contas governamentais oficiais.
-* Peça à TI a criação de um e-mail institucional exclusivo do projeto, por exemplo: **`smiic@cachoeirasdemacacu.rj.gov.br`** ou **`clima@cachoeirasdemacacu.rj.gov.br`**.
-* Esse e-mail será o "dono" oficial das contas: **Supabase Pro**, **Vercel Pro**, **Render**, **Google Play Console** e **Apple Developer**.
-
-### Item 3: Apontamento de Subdomínio Oficial (`.rj.gov.br`)
-* Peça à TI para criar um apontamento DNS (tipo `CNAME` ou `A`) para a Vercel no domínio oficial da Prefeitura, por exemplo: **`smiic.cachoeirasdemacacu.rj.gov.br`**.
-* **Por que isso é crucial para as lojas?** O Google Play Console faz uma verificação automática de propriedade de domínio governamental. Quando o aplicativo aponta para uma Política de Privacidade hospedada dentro do domínio oficial `cachoeirasdemacacu.rj.gov.br`, o Google comprova imediatamente que o aplicativo pertence de fato à Prefeitura!
-
-### Item 4: Dados do CNPJ do Município e Número D-U-N-S (Para Google e Apple)
-Para abrir as contas de loja em nome da Prefeitura:
-* Cartão **CNPJ do Município de Cachoeiras de Macacu**;
-* **Número D-U-N-S** (Dun & Bradstreet) vinculado ao CNPJ da Prefeitura (é um cadastro internacional gratuito exigido tanto pelo Google quanto pela Apple para comprovar que a pessoa jurídica/órgão público existe e para conceder a **isenção da anuidade de US$ 99 na Apple**).
-
-### Item 5: Ato de Oficialização do Sistema (Portaria ou Decreto Municipal — Recomendado)
-* Para que o sistema não seja visto apenas como um "projeto informal", a Secretaria pode publicar uma **Portaria Conjunta (Sustentabilidade + Defesa Civil)** ou um **Decreto Municipal** instituindo o SMIIC como a ferramenta oficial de monitoramento climático e articulação intersetorial do município, definindo que os alertas de Nível 0 a Nível 4 no sistema são de competência exclusiva da Defesa Civil.
+### Documentação Oficial das Lojas de Aplicativos
+* **Google Play Console — Requisitos para Apps Governamentais:** https://support.google.com/googleplay/android-developer/answer/13986130?hl=pt-BR
+* **Google Play Console — Verificação de Conta de Organização e D-U-N-S:** https://support.google.com/googleplay/android-developer/answer/13628312?hl=pt-BR
+* **Apple Developer Program — Entidades Governamentais e Isenção de Taxas:** https://developer.apple.com/programs/government/
+* **Apple App Store Review Guidelines — Diretriz 5.1.1 (Privacidade e Exclusão de Conta):** https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage
 
 ---
 
-## 3. Eles (Prefeitura / Google / Apple) Vão Revisar o Projeto Inteiro?
+## 3. CONFORMIDADE TÉCNICA DO PROJETO PARA REVISÃO DAS LOJAS (GOOGLE E APPLE)
 
-### 3.1. Como funciona a revisão da TI da Prefeitura (Amanhã)
-* A TI da Prefeitura **não** costuma revisar o código-fonte linha por linha, especialmente se optarem pelo modelo **Nuvem Pro (Supabase Pro + Vercel Pro + Render)**.
-* O que a TI da Prefeitura vai querer saber e validar com você é:
-  1. **Segurança e Senhas:** Onde os dados ficam guardados? *(Resposta: Em banco PostgreSQL criptografado na região de São Paulo `sa-east-1` da AWS via Supabase, com Row Level Security ativo).*
-  2. **Custos e Continuidade:** Quanto custa por mês e o que acontece se o volume de acessos subir? *(Resposta: ~US$ 52/mês somando Supabase Pro + Vercel Pro + Render, suportando mais de 200.000 fotos e milhares de acessos simultâneos).*
-  3. **Independência da Rede Interna:** Se a TI assinar o plano Pro na nuvem, eles não terão trabalho de configurar servidor Linux local, nem abrir portas no firewall da Prefeitura (o que para a TI municipal é um enorme alívio!).
+O código-fonte do aplicativo (`mobile_app`) e do portal (`frontend_web`) encontra-se tecnicamente adequado aos critérios de inspeção automatizada e humana aplicados pelas equipes de revisão da Google e da Apple:
 
-### 3.2. Como funciona a revisão da Google Play Store e da Apple App Store
-A Google e a Apple **não leem o código-fonte**, mas uma equipe de revisores deles **instala e testa o aplicativo** antes de liberar na loja. Eles verificam obrigatoriamente **6 pontos** (que já preparamos no seu projeto):
-
-| O que o Google e a Apple revisam | Status no seu Projeto SMIIC |
+| Critério de Inspeção das Lojas | Adequação Técnica Implementada no Projeto SMIIC |
 | :--- | :--- |
-| **1. Comprovação de App Governamental:** Proíbem apps que usam brasão de Prefeitura sem autorização oficial do órgão público. | Exigirá a conta aberta com o CNPJ/e-mail `.gov.br` da Prefeitura + Ofício de autorização assinado pelo Secretário/Prefeito. |
-| **2. Link público de Política de Privacidade (LGPD):** Obrigatório informar no formulário da loja e dentro do app. | **Pronto!** Rota `/privacidade` criada no Portal Web (`frontend_web/src/app/privacidade/page.js`). |
-| **3. Justificativa das Permissões (GPS, Câmera e Galeria):** A Apple reprova se os textos de permissão estiverem em inglês ou genéricos. | **Pronto!** Configurado em português claro no arquivo `mobile_app/app.json` (`infoPlist` e `plugins`). |
-| **4. Credenciais de Teste para o Revisor:** Como o app tem login (`Sou Cidadão` e `Sou Funcionário`), o revisor precisa entrar no app. | Ao enviar para a loja, basta fornecer no campo *"Credenciais de Acesso para Revisão"* 1 login de Cidadão de teste e 1 login de Funcionário de teste. |
-| **5. Direito de Exclusão de Conta:** Todo app com criação de conta deve permitir que o usuário peça a exclusão de sua conta. | Documentado na Cláusula 5 da Política de Privacidade (`/privacidade`) e gerenciável pelo Painel Admin (`/admin`). |
-| **6. Formulário "Segurança dos Dados" (Data Safety):** Questionário na loja perguntando quais dados o app coleta. | Você marcará: *Nome, E-mail, Telefone, Localização aproximada/precisa (apenas durante o uso) e Fotos (para funcionalidade do app, sem compartilhamento com terceiros ou publicidade)*. |
-
----
-
-## 4. Resumo Passo a Passo para Oficializar e Publicar nas Lojas
-
-1. **Na Reunião de Amanhã:**
-   - Apresentar o Dossiê de Hospedagem (`DOCUMENTO_APRESENTACAO_HOSPEDAGEM_TI.md`) recomendando o **Cenário A (Supabase Pro + Vercel Pro + Render Python)** pela segurança em dias de tempestade e zero retrabalho.
-   - Solicitar o **e-mail institucional** (`smiic@cachoeirasdemacacu.rj.gov.br`) e o **subdomínio oficial** (`smiic.cachoeirasdemacacu.rj.gov.br`).
-2. **Formalização Administrativa:**
-   - Coletar a assinatura do Secretário no **Ofício de Autorização de Publicação Governamental** e os dados do CNPJ/D-U-N-S para abertura das contas na Google Play Console (US$ 25 taxa única) e Apple Developer (isenta para governo).
-3. **Geração dos Instaladores Oficiais (Build):**
-   - Com a conta Expo/EAS (`npx eas-cli build --platform all`), gerar o arquivo `.AAB` (Android App Bundle para Google Play) e o pacote `.IPA` (para Apple App Store) e submeter com o link `https://smiic.cachoeirasdemacacu.rj.gov.br/privacidade`.
+| **1. Declaração de Permissões Sensíveis (GPS, Câmera e Galeria)** | Arquivo `mobile_app/app.json` configurado com identificador governamental (`br.gov.rj.cachoeirasdemacacu.smiic`) e justificativas detalhadas em língua portuguesa nas chaves `infoPlist` (iOS) e `permissions` (Android). |
+| **2. URL Pública de Política de Privacidade e LGPD** | Rota pública `/privacidade` implementada em `frontend_web/src/app/privacidade/page.js`, acessível sem bloqueio de login. |
+| **3. Mecanismo de Solicitação de Exclusão de Conta** | Previsto na Cláusula 5 da Política de Privacidade (`/privacidade`) e operacionalizado pelo Painel Administrativo Master (`/admin`). |
+| **4. Credenciais de Teste para Revisores (*App Review*)** | Suporte à disponibilização de credenciais de demonstração (perfis *Cidadão* e *Servidor*) no formulário de submissão do *Google Play Console* e do *App Store Connect*. |
+| **5. Questionário de Segurança de Dados (*Data Safety / App Privacy*)** | Mapeamento restrito aos dados estritamente necessários à funcionalidade pública (Nome, E-mail, Telefone, Coordenada GPS durante o uso e Fotografia da ocorrência), com criptografia em trânsito (TLS 1.3) e ausência de compartilhamento comercial com terceiros. |
