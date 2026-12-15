@@ -6,6 +6,9 @@ O **SMIIC** é a plataforma integrada de monitoramento climático, prevenção d
 
 ---
 
+
+
+
 ## Estrutura do Projeto
 
 - **[`frontend_web/`](./frontend_web)**: Portal Web, Sala de Situação (*War Room*), Painel Kanban de Ocorrências, Gráficos Analíticos HexaClima, Radar Meteorológico Ao Vivo, Editor de Fórmula IRIF e Painel Administrativo Master (**Next.js 16 + React 19 + Tailwind CSS v4 + Leaflet + Recharts**).
